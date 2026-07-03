@@ -164,7 +164,9 @@ MainWidget::MainWidget(QWidget* parent)
         const bool ok = bpnn_params_load_from_file(&netParams_, filepath.c_str());
         if (!ok)
             QMessageBox::warning(
-                this, "Warning", QString("Failed to load the model file: \"%1\".").arg(filepath));
+                this, "Warning",
+                QString("Failed to load the model file: \"%1\".")
+                    .arg(QString::fromStdString(filepath)));
         else
             indicator_.setColor(Qt::green);
     });

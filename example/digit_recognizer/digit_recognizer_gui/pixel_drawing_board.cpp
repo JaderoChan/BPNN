@@ -1,7 +1,5 @@
 #include "pixel_drawing_board.h"
 
-#include <qassert.h>
-
 PixelDrawingBoard::PixelDrawingBoard(QWidget* parent)
     : QWidget(parent)
 {

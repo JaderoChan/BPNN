@@ -26,5 +26,5 @@ private:
     QPushButton         predictButton_;
     ColorDotIndicator   indicator_;
     PixelDrawingBoard   pixelDrawingBoard_;
-    bpnn_params_t       netParams_  = BPNN_PARAMS_INIT;
+    bpnn_params_t       netParams_{};
 };
