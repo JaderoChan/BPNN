@@ -63,7 +63,7 @@ cmake --build build -j --config=Release
 bool bpnn_train(
     bpnn_params_t* params,
     const double* ins_samples, const double* labels_samples, uint32_t sample_num,
-    double learn_rate, loss_fn_t loss_fn, uint32_t epoch, double esp,
+    double learn_rate, loss_fn_t loss_fn, uint32_t epoch_num, double esp,
     bpnn_train_sample_callback_t sample_callback, void* sc_userdata,
     bpnn_train_epoch_callback_t  epoch_callback,  void* ec_userdata);
 
