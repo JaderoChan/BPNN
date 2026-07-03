@@ -719,7 +719,6 @@ void bpnnet_comp_hide_ds(bpnnet_t* net)
         #undef UNACT_HIDE
         #undef HIDE
         #undef HIDE_DS
-        net->hide_ds[i] *= sigmoid_deriv(net->unact_hides[i]);
     }
 }
 
