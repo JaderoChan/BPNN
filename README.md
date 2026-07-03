@@ -41,6 +41,8 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release -DBPNN_BUILD_EXAMPLE=ON
 cmake --build build -j --config=Release
 ```
 
+> **注意**：`curve_fitting` 与 `digit_recognizer_gui` 示例依赖 **Qt**（Qt5/Qt6）。
+
 ## API 概览
 
 ### 参数管理
@@ -71,4 +73,10 @@ bool bpnn_predict(const bpnn_params_t* params, const double* ins, double* outs);
 
 ## 示例
 
+### BPNN Digit Recognizer
+
 基于本库实现的 MNIST 手写数字识别程序（使用 Sigmoid 函数作为隐藏层激活函数，Softmax 作为输出层激活函数，多分类交叉熵作为损失函数），50 轮训练后准确率可达 **98%**，详见 [BPNN Digit Recognizer](example/digit_recognizer/README.md)。
+
+### BPNN Curve Fitting
+
+基于本库实现的曲线拟合 GUI 程序（网络结构为 1-N-1，隐藏层激活函数可配置，输出层使用 Linear，损失函数为 MSE），支持实时训练可视化与散点交互管理，详见 [BPNN Curve Fitting](example/curve_fitting/README.md)。

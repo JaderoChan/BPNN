@@ -43,6 +43,8 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release -DBPNN_BUILD_EXAMPLE=ON
 cmake --build build -j --config=Release
 ```
 
+> **Note**: The `curve_fitting` and `digit_recognizer_gui` examples require **Qt** (Qt5 or Qt6).
+
 ## API Overview
 
 ### Parameter Management
@@ -73,4 +75,10 @@ bool bpnn_predict(const bpnn_params_t* params, const double* ins, double* outs);
 
 ## Example
 
+### BPNN Digit Recognizer
+
 An MNIST handwritten digit recognition program built on this library (Use the Sigmoid function as the hidden layer activation function, Softmax as the output layer activation function, and Categorical Cross Entropy as the loss function.), achieving **98%** accuracy after 50 training epochs. See [BPNN Digit Recognizer](example/digit_recognizer/README_EN.md).
+
+### BPNN Curve Fitting
+
+A curve fitting GUI program built on this library (1-N-1 network, configurable hidden layer activation function, Linear output activation, MSE loss function), featuring real-time training visualization and interactive scatter point management. See [BPNN Curve Fitting](example/curve_fitting/README_EN.md).
