@@ -771,7 +771,7 @@ void bpnnet_back_propagation(bpnnet_t* net)
 bool bpnn_train(
     bpnn_params_t* params,
     const double* ins_samples, const double* labels_samples, uint32_t sample_num,
-    double learn_rate, loss_fn_t loss_fn, uint32_t epoch, double esp,
+    double learn_rate, loss_fn_t loss_fn, uint32_t epoch_num, double esp,
     bpnn_train_sample_callback_t sample_callback, void* sc_userdata,
     bpnn_train_epoch_callback_t  epoch_callback,  void* ec_userdata)
 {
@@ -786,7 +786,7 @@ bool bpnn_train(
 
     bool stop = false;
     double last_loss = NAN;
-    for (uint32_t i = 0; i < epoch; ++i)
+    for (uint32_t i = 0; i < epoch_num; ++i)
     {
         double curr_loss = 0.0;
         for (uint32_t j = 0; j < sample_num; ++j)
@@ -817,7 +817,7 @@ bool bpnn_train(
 
         const double delta_loss = isnan(last_loss) ? NAN : (curr_loss - last_loss);
         if (epoch_callback)
-            epoch_callback(i + 1, epoch, curr_loss, delta_loss, &net, &stop, ec_userdata);
+            epoch_callback(i + 1, epoch_num, curr_loss, delta_loss, &net, &stop, ec_userdata);
         if (stop)
             break;
 

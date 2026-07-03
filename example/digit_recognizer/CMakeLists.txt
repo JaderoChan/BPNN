@@ -21,7 +21,7 @@ set(LABELS_FILE_SKIP_BYTES 8)
 # 预定义值
 set(HIDE_LAYER_SIZE        128)  # 隐藏层节点数量
 set(TRAIN_LEARN_RATE       0.01) # 训练的学习率
-set(TRAIN_EPOCH            50)   # 训练的轮数
+set(TRAIN_EPOCHS           50)   # 训练的轮数
 set(TRAIN_ESP              0.5)  # 训练终止精度（当相邻轮损失值误差小于此值时退出训练）
 
 configure_file(

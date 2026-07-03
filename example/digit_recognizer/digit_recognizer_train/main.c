@@ -9,7 +9,7 @@
 #define ERROR_EXIT(msg, ec) do { fprintf(stderr, (msg)); return (ec); } while(0)
 
 static void train_epoch_callback(
-    uint32_t epoch, uint32_t total_epoch,
+    uint32_t epoch_idx, uint32_t epoch_num,
     double curr_loss, double delta_loss,
     const bpnnet_t* net, bool* stop, void* userdata)
 {
@@ -20,10 +20,10 @@ static void train_epoch_callback(
 
     // 打印训练轮数与损失值相关信息。
     if (isnan(delta_loss))
-        printf("[Epoch %3u/%u] loss: %.4f", epoch, total_epoch, curr_loss);
+        printf("[Epoch %3u/%u] loss: %.4f", epoch_idx, epoch_num, curr_loss);
     else
         printf("[Epoch %3u/%u] loss: %.4f delta: %+.4f",
-            epoch, total_epoch, curr_loss, delta_loss);
+            epoch_idx, epoch_num, curr_loss, delta_loss);
 
     uint64_t ms = elapsed_timer_elapsed_ms_reset(et);
     printf(" [%llu ms]\n", ms);
@@ -103,7 +103,7 @@ int main(int argc, char* argv[])
 
         const bool ok = bpnn_train(
             &params, ins_samples, labels_samples, TRAIN_SAMPLE_NUM,
-            TRAIN_LEARN_RATE, LOSS_FN_CCE, TRAIN_EPOCH, TRAIN_ESP,
+            TRAIN_LEARN_RATE, LOSS_FN_CCE, TRAIN_EPOCHS, TRAIN_ESP,
             NULL, NULL, train_epoch_callback, &et2);
         free(ins_samples);
         free(labels_samples);
