@@ -27,7 +27,7 @@
  * @file bpnn.h
  * @brief 一个纯 C99 实现的三层全连接 BP 神经网络库，无任何第三方依赖，出于学习目的创建
  * @author 頔珞 JaderoChan
- * @version 1.2.0
+ * @version 1.3.0
  */
 
 #ifndef BPNN_H
@@ -50,44 +50,44 @@ extern "C"
 // ======================
 
 /** @brief 激活函数枚举 */
-typedef enum activation_fn_t
+typedef enum bpnn_activation_fn_t
 {
-    ACT_FN_NONE,
-    ACT_FN_SIGMOID,
-    ACT_FN_TANH,
-    ACT_FN_RELU,
-    ACT_FN_LEAKY_RELU,
-    ACT_FN_LINEAR,
-    ACT_FN_SOFTMAX  /**< 仅可用于输出层，且仅可搭配 CCE 进行训练 */
-} activation_fn_t;
+    BPNN_ACT_FN_NONE,
+    BPNN_ACT_FN_SIGMOID,
+    BPNN_ACT_FN_TANH,
+    BPNN_ACT_FN_RELU,
+    BPNN_ACT_FN_LEAKY_RELU,
+    BPNN_ACT_FN_LINEAR,
+    BPNN_ACT_FN_SOFTMAX /**< 仅可用于输出层，且仅可搭配 CCE 进行训练 */
+} bpnn_activation_fn_t;
 
 /** @brief 损失函数枚举 */
-typedef enum loss_fn_t
+typedef enum bpnn_loss_fn_t
 {
-    LOSS_FN_NONE,   /**< 无效值 */
-    LOSS_FN_MSE,    /**< 均方误差 */
-    LOSS_FN_CCE,    /**< 多分类交叉熵。使用要求：保证输出值范围位于 (0,1]，且输出值和为 1 */
-    LOSS_FN_BCE     /**< 二元交叉熵 */
-} loss_fn_t;
+    BPNN_LOSS_FN_NONE,  /**< 无效值 */
+    BPNN_LOSS_FN_MSE,   /**< 均方误差 */
+    BPNN_LOSS_FN_CCE,   /**< 多分类交叉熵。使用要求：保证输出值范围位于 (0,1]，且输出值和为 1 */
+    BPNN_LOSS_FN_BCE    /**< 二元交叉熵 */
+} bpnn_loss_fn_t;
 
 /** @brief BP 神经网络参数 */
 typedef struct bpnn_params_t
 {
-    activation_fn_t hide_fn;    /**< 隐藏层激活函数 */
-    activation_fn_t out_fn;     /**< 输出层激活函数 */
+    bpnn_activation_fn_t hide_fn;          /**< 隐藏层激活函数 */
+    bpnn_activation_fn_t out_fn;           /**< 输出层激活函数 */
 
-    uint32_t in_num;            /**< 输入层节点数量 */
-    uint32_t hide_num;          /**< 隐藏层节点数量 */
-    uint32_t out_num;           /**< 输出层节点数量 */
+    uint32_t             in_num;           /**< 输入层节点数量 */
+    uint32_t             hide_num;         /**< 隐藏层节点数量 */
+    uint32_t             out_num;          /**< 输出层节点数量 */
 
-    double*  in_hide_weights;   /**< 输入层-隐藏层权重矩阵 */
-    double*  hide_out_weights;  /**< 隐藏层-输出层权重矩阵 */
-    double*  hide_biases;       /**< 隐藏层偏置值向量 */
-    double*  out_biases;        /**< 输出层偏置值向量 */
+    double*              in_hide_weights;  /**< 输入层-隐藏层权重矩阵 */
+    double*              hide_out_weights; /**< 隐藏层-输出层权重矩阵 */
+    double*              hide_biases;      /**< 隐藏层偏置值向量 */
+    double*              out_biases;       /**< 输出层偏置值向量 */
 } bpnn_params_t;
 
 #define BPNN_PARAMS_INIT { \
-    .hide_fn = ACT_FN_NONE, .out_fn = ACT_FN_NONE, \
+    .hide_fn = BPNN_ACT_FN_NONE, .out_fn = BPNN_ACT_FN_NONE, \
     .in_num = 0, .hide_num = 0, .out_num = 0, \
     .in_hide_weights = NULL, .hide_out_weights = NULL, \
     .hide_biases = NULL, .out_biases = NULL \
@@ -95,12 +95,12 @@ typedef struct bpnn_params_t
 
 /** @brief 根据给定参数构造 \ref bpnn_params_t，权重矩阵与偏置值向量初始化为 0 */
 bool bpnn_params_construct_v1(
-    bpnn_params_t* params, activation_fn_t hide_fn, activation_fn_t out_fn,
+    bpnn_params_t* params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
     uint32_t in_num, uint32_t hide_num, uint32_t out_num);
 
 /** @brief 根据给定参数构造 \ref bpnn_params_t */
 bool bpnn_params_construct_v2(
-    bpnn_params_t* params, activation_fn_t hide_fn, activation_fn_t out_fn,
+    bpnn_params_t* params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
     uint32_t in_num, uint32_t hide_num, uint32_t out_num,
     const double* in_hide_weights, const double* hide_out_weights,
     const double* hide_biases, const double* out_biases);
@@ -131,23 +131,23 @@ typedef struct bpnnet_t
      */
     bool only_for_predict;
 
-    const bpnn_params_t* params;    /**< 神经网络参数，无所有权 */
-    const double*        ins;       /**< 输入向量，无所有权 */
-    const double*        labels;    /**< 真实标签向量，无所有权 */
+    const bpnn_params_t* params;      /**< 神经网络参数，无所有权 */
+    const double*        ins;         /**< 输入向量，无所有权 */
+    const double*        labels;      /**< 真实标签向量，无所有权 */
 
-    double* unact_hides;            /**< 激活前的隐藏层向量 */
-    double* unact_outs;             /**< 激活前的输出层向量 */
-    double* hides;                  /**< 激活后的隐藏层向量 */
-    double* outs;                   /**< 激活后的输出层向量 */
-    double* hide_ds;                /**< 损失函数对激活前隐藏层的偏导向量 */
-    double* out_ds;                 /**< 损失函数对激活前输出层的偏导向量 */
+    double*              unact_hides; /**< 激活前的隐藏层向量 */
+    double*              unact_outs;  /**< 激活前的输出层向量 */
+    double*              hides;       /**< 激活后的隐藏层向量 */
+    double*              outs;        /**< 激活后的输出层向量 */
+    double*              hide_ds;     /**< 损失函数对激活前隐藏层的偏导向量 */
+    double*              out_ds;      /**< 损失函数对激活前输出层的偏导向量 */
 
-    double    learn_rate;           /**< 学习率 */
-    loss_fn_t loss_fn;              /**< 损失函数 */
+    double               learn_rate;  /**< 学习率 */
+    bpnn_loss_fn_t       loss_fn;     /**< 损失函数 */
 } bpnnet_t;
 
 #define BPNNET_INIT { \
-    .only_for_predict = false, .learn_rate = 0.0, .loss_fn = LOSS_FN_NONE, \
+    .only_for_predict = false, .learn_rate = 0.0, .loss_fn = BPNN_LOSS_FN_NONE, \
     .params = NULL, .ins = NULL, .labels = NULL, \
     .unact_hides = NULL, .unact_outs = NULL, \
     .hides = NULL,       .outs = NULL, \
@@ -158,7 +158,7 @@ bool bpnnet_construct_for_train(
     bpnnet_t* net, bpnn_params_t* params,
     const double*  ins,    /**< Can be NULL, but must be setted before train. */
     const double*  labels, /**< Can be NULL, but must be setted before train. */
-    double learn_rate, loss_fn_t loss_fn);
+    double learn_rate, bpnn_loss_fn_t loss_fn);
 
 bool bpnnet_construct_for_predict(
     bpnnet_t* net, const bpnn_params_t* params,
@@ -254,7 +254,7 @@ typedef void (*bpnn_train_epoch_callback_t)(
 bool bpnn_train(
     bpnn_params_t* params,
     const double* ins_samples, const double* labels_samples, uint32_t sample_num,
-    double learn_rate, loss_fn_t loss_fn, uint32_t epoch_num, double esp,
+    double learn_rate, bpnn_loss_fn_t loss_fn, uint32_t epoch_num, double esp,
     bpnn_train_sample_callback_t sample_callback, void* sc_userdata,
     bpnn_train_epoch_callback_t  epoch_callback,  void* ec_userdata);
 
@@ -269,7 +269,7 @@ bool bpnn_predict(const bpnn_params_t* params, const double* ins, double* outs);
  *
  * $$\sigma(x)=\frac{1}{1+e^{-x}}$$
  */
-static inline double sigmoid(double x)
+static inline double bpnn_sigmoid(double x)
 {
     return 1.0 / (1.0 + exp(-x));
 }
@@ -280,9 +280,9 @@ static inline double sigmoid(double x)
  *
  * $$\sigma'(x)=\sigma(x)(1-\sigma(x))$$
  */
-static inline double sigmoid_deriv(double x)
+static inline double bpnn_sigmoid_deriv(double x)
 {
-    const double t = sigmoid(x);
+    const double t = bpnn_sigmoid(x);
     return t * (1.0 - t);
 }
 
@@ -291,16 +291,19 @@ static inline double sigmoid_deriv(double x)
  *
  * $$tanh(x)=\frac{e^x-e^{-x}}{e^x+e^{-x}}$$
  */
-// static inline double tanh(double x);
+static inline double bpnn_tanh(double x)
+{
+    return tanh(x);
+}
 
 /**
  * @brief Tanh 导函数
  *
  * $$tanh'(x)=1-tanh^2(x)$$
  */
-static inline double tanh_deriv(double x)
+static inline double bpnn_tanh_deriv(double x)
 {
-    const double t = tanh(x);
+    const double t = bpnn_tanh(x);
     return 1.0 - t * t;
 }
 
@@ -309,7 +312,7 @@ static inline double tanh_deriv(double x)
  *
  * $$f(x)=\max(0,x)$$
  */
-static inline double relu(double x)
+static inline double bpnn_relu(double x)
 {
     return (x < 0.0 ? 0.0 : x);
 }
@@ -319,7 +322,7 @@ static inline double relu(double x)
  *
  * $$f'(x)=\begin{cases}1&x\gt0\\0&x\le0\end{cases}$$
  */
-static inline double relu_deriv(double x)
+static inline double bpnn_relu_deriv(double x)
 {
     return (x <= 0.0 ? 0.0 : 1.0);
 }
@@ -332,7 +335,7 @@ static inline double relu_deriv(double x)
  * $$f(x)=\begin{cases}x&x\ge0\\\alpha x&x<0\end{cases}\quad0<\alpha\ll1\quad(a=1^{-3})$$
  * @todo 考虑超参数的设置
  */
-static inline double leaky_relu(double x)
+static inline double bpnn_leaky_relu(double x)
 {
     return (x >= 0.0 ? x : (BPNN_LEAKY_RELU_ALPHA * x));
 }
@@ -342,7 +345,7 @@ static inline double leaky_relu(double x)
  *
  * $$f'(x)=\begin{cases}1&x\ge0\\\alpha&x\lt0\end{cases}\quad(\alpha=1^{-3})$$
  */
-static inline double leaky_relu_deriv(double x)
+static inline double bpnn_leaky_relu_deriv(double x)
 {
     return (x >= 0.0 ? 1.0 : BPNN_LEAKY_RELU_ALPHA);
 }
@@ -352,7 +355,7 @@ static inline double leaky_relu_deriv(double x)
  *
  * $$f(x)=x$$
  */
-static inline double linear(double x)
+static inline double bpnn_linear(double x)
 {
     return x;
 }
@@ -362,7 +365,7 @@ static inline double linear(double x)
  *
  * $$f'(x)=1$$
  */
-static inline double linear_deriv(double x)
+static inline double bpnn_linear_deriv(double x)
 {
     (void) x;
     return 1.0;
@@ -373,20 +376,20 @@ static inline double linear_deriv(double x)
  *
  * $$L=\frac{1}{r}\sum_{k=1}^{r}(y_k-\hat{y}_k)^2$$
  */
-double mse_loss(const bpnnet_t* net);
+double bpnn_mse_loss(const bpnnet_t* net);
 
 /** @brief 多分类交叉熵损失函数
  *
  * $$L=-\sum_{k=1}^{r}y_k\cdot\log(\hat{y}_k)$$
  */
-double cce_loss(const bpnnet_t* net);
+double bpnn_cce_loss(const bpnnet_t* net);
 
 /**
  * @brief 二元交叉熵损失函数
  *
  * $$L=-\frac{1}{r}\sum_{k=1}^r[y_k\log(\hat{y}_k)+(1-y_k)\log(1-\hat{y}_k)]$$
  */
-double bce_loss(const bpnnet_t* net);
+double bpnn_bce_loss(const bpnnet_t* net);
 
 #ifdef __cplusplus
 }

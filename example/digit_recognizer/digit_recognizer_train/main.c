@@ -44,7 +44,7 @@ int main(int argc, char* argv[])
     bpnn_params_t params = BPNN_PARAMS_INIT;
     {
         const bool ok = bpnn_params_construct_v1(
-            &params, ACT_FN_SIGMOID, ACT_FN_SOFTMAX,
+            &params, BPNN_ACT_FN_SIGMOID, BPNN_ACT_FN_SOFTMAX,
             INPUT_LAYER_SIZE, HIDE_LAYER_SIZE, OUTPUT_LAYER_SIZE);
         if (!ok) ERROR_EXIT("Failed to construct bpnn_params_t.\n", 1);
 
@@ -103,7 +103,7 @@ int main(int argc, char* argv[])
 
         const bool ok = bpnn_train(
             &params, ins_samples, labels_samples, TRAIN_SAMPLE_NUM,
-            TRAIN_LEARN_RATE, LOSS_FN_CCE, TRAIN_EPOCHS, TRAIN_ESP,
+            TRAIN_LEARN_RATE, BPNN_LOSS_FN_CCE, TRAIN_EPOCHS, TRAIN_ESP,
             NULL, NULL, train_epoch_callback, &et2);
         free(ins_samples);
         free(labels_samples);

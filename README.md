@@ -2,7 +2,7 @@
 
 [**中文简体** | [English](README_EN.md)]
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/JaderoChan/BPNN)
+[![Version](https://img.shields.io/badge/version-1.3.0-blue.svg)](https://github.com/JaderoChan/BPNN)
 
 一个纯 C99 实现的三层全连接 BP 神经网络库，无任何第三方依赖，出于学习目的创建。
 
@@ -61,7 +61,7 @@ cmake --build build -j --config=Release
 bool bpnn_train(
     bpnn_params_t* params,
     const double* ins_samples, const double* labels_samples, uint32_t sample_num,
-    double learn_rate, loss_fn_t loss_fn, uint32_t epoch_num, double esp,
+    double learn_rate, bpnn_loss_fn_t loss_fn, uint32_t epoch_num, double esp,
     bpnn_train_sample_callback_t sample_callback, void* sc_userdata,
     bpnn_train_epoch_callback_t  epoch_callback,  void* ec_userdata);
 

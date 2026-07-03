@@ -11,11 +11,11 @@
 #define SQUARE(x) ((x) * (x))
 
 bool bpnn_params_construct_v1(
-    bpnn_params_t* params, activation_fn_t hide_fn, activation_fn_t out_fn,
+    bpnn_params_t* params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
     uint32_t in_num, uint32_t hide_num, uint32_t out_num)
 {
-    if (!params || hide_fn == ACT_FN_NONE || hide_fn == ACT_FN_SOFTMAX || out_fn == ACT_FN_NONE ||
-        in_num == 0 || hide_num == 0 || out_num == 0)
+    if (!params || hide_fn == BPNN_ACT_FN_NONE || hide_fn == BPNN_ACT_FN_SOFTMAX ||
+        out_fn == BPNN_ACT_FN_NONE || in_num == 0 || hide_num == 0 || out_num == 0)
         return false;
 
     // ws1 : in_hide_weights
@@ -63,13 +63,13 @@ bool bpnn_params_construct_v1(
 }
 
 bool bpnn_params_construct_v2(
-    bpnn_params_t* params, activation_fn_t hide_fn, activation_fn_t out_fn,
+    bpnn_params_t* params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
     uint32_t in_num, uint32_t hide_num, uint32_t out_num,
     const double* in_hide_weights, const double* hide_out_weights,
     const double* hide_biases, const double* out_biases)
 {
-    if (!params || hide_fn == ACT_FN_NONE || hide_fn == ACT_FN_SOFTMAX || out_fn == ACT_FN_NONE ||
-        in_num == 0 || hide_num == 0 || out_num == 0 ||
+    if (!params || hide_fn == BPNN_ACT_FN_NONE || hide_fn == BPNN_ACT_FN_SOFTMAX ||
+        out_fn == BPNN_ACT_FN_NONE || in_num == 0 || hide_num == 0 || out_num == 0 ||
         !in_hide_weights || !hide_out_weights || !hide_biases || !out_biases)
         return false;
 
@@ -126,7 +126,7 @@ void bpnn_params_destroy(bpnn_params_t* params)
         if (params->hide_biases)        free(params->hide_biases);
         if (params->out_biases)         free(params->out_biases);
 
-        params->hide_fn = params->out_fn = ACT_FN_NONE;
+        params->hide_fn = params->out_fn = BPNN_ACT_FN_NONE;
         params->in_num = params->hide_num = params->out_num = 0;
         params->in_hide_weights  = NULL;
         params->hide_out_weights = NULL;
@@ -138,8 +138,8 @@ void bpnn_params_destroy(bpnn_params_t* params)
 bool bpnn_params_valid(const bpnn_params_t* params)
 {
     return (
-        params && params->hide_fn != ACT_FN_NONE && params->hide_fn != ACT_FN_SOFTMAX &&
-        params->out_fn != ACT_FN_NONE &&
+        params && params->hide_fn != BPNN_ACT_FN_NONE &&
+        params->hide_fn != BPNN_ACT_FN_SOFTMAX && params->out_fn != BPNN_ACT_FN_NONE &&
         params->in_num != 0 && params->hide_num != 0 && params->out_num != 0 &&
         params->in_hide_weights && params->hide_out_weights &&
         params->hide_biases && params->out_biases
@@ -188,8 +188,8 @@ bool bpnn_params_load(bpnn_params_t* params, FILE* file)
     if (!params || !file || ferror(file))
         return false;
 
-    activation_fn_t hide_fn = ACT_FN_NONE;
-    activation_fn_t out_fn  = ACT_FN_NONE;
+    bpnn_activation_fn_t hide_fn = BPNN_ACT_FN_NONE;
+    bpnn_activation_fn_t out_fn  = BPNN_ACT_FN_NONE;
 
     uint32_t in_num   = 0;
     uint32_t hide_num = 0;
@@ -199,13 +199,13 @@ bool bpnn_params_load(bpnn_params_t* params, FILE* file)
 do { if (fread(ptr, size, 1, file) != 1) return false; } while(0)
 
     // Load activation function flag.
-    READ_ITEM(&hide_fn,  sizeof(activation_fn_t), file);
-    READ_ITEM(&out_fn,   sizeof(activation_fn_t), file);
+    READ_ITEM(&hide_fn,  sizeof(bpnn_activation_fn_t), file);
+    READ_ITEM(&out_fn,   sizeof(bpnn_activation_fn_t), file);
 
     // Load input layer, hide layer and output layer node num.
-    READ_ITEM(&in_num,   sizeof(uint32_t),        file);
-    READ_ITEM(&hide_num, sizeof(uint32_t),        file);
-    READ_ITEM(&out_num,  sizeof(uint32_t),        file);
+    READ_ITEM(&in_num,   sizeof(uint32_t),             file);
+    READ_ITEM(&hide_num, sizeof(uint32_t),             file);
+    READ_ITEM(&out_num,  sizeof(uint32_t),             file);
 
 #undef READ_ITEM
 
@@ -276,11 +276,11 @@ bool bpnn_params_save(const bpnn_params_t* params, FILE* file)
 #define WRITE_ITEM(ptr, size, file) \
 do { if (fwrite(ptr, size, 1, file) != 1) return false; } while(0)
 
-    WRITE_ITEM(&params->hide_fn,  sizeof(activation_fn_t), file);
-    WRITE_ITEM(&params->out_fn,   sizeof(activation_fn_t), file);
-    WRITE_ITEM(&params->in_num,   sizeof(uint32_t),        file);
-    WRITE_ITEM(&params->hide_num, sizeof(uint32_t),        file);
-    WRITE_ITEM(&params->out_num,  sizeof(uint32_t),        file);
+    WRITE_ITEM(&params->hide_fn,  sizeof(bpnn_activation_fn_t), file);
+    WRITE_ITEM(&params->out_fn,   sizeof(bpnn_activation_fn_t), file);
+    WRITE_ITEM(&params->in_num,   sizeof(uint32_t),             file);
+    WRITE_ITEM(&params->hide_num, sizeof(uint32_t),             file);
+    WRITE_ITEM(&params->out_num,  sizeof(uint32_t),             file);
 
     const size_t ws1_num = (size_t) params->in_num   * (size_t) params->hide_num;
     const size_t ws2_num = (size_t) params->hide_num * (size_t) params->out_num;
@@ -315,11 +315,11 @@ bool bpnn_params_save_to_file(const bpnn_params_t* params, const char* filepath)
 
 bool bpnnet_construct_for_train(
     bpnnet_t* net, bpnn_params_t* params, const double* ins, const double* labels,
-    double learn_rate, loss_fn_t loss_fn)
+    double learn_rate, bpnn_loss_fn_t loss_fn)
 {
     if (!net || !params || !bpnn_params_valid(params) ||
-        learn_rate == 0.0 || loss_fn == LOSS_FN_NONE ||
-        (params->out_fn == ACT_FN_SOFTMAX && loss_fn != LOSS_FN_CCE))
+        learn_rate == 0.0 || loss_fn == BPNN_LOSS_FN_NONE ||
+        (params->out_fn == BPNN_ACT_FN_SOFTMAX && loss_fn != BPNN_LOSS_FN_CCE))
         return false;
 
     const size_t hide_bytes = (size_t) params->hide_num * sizeof(double);
@@ -398,7 +398,7 @@ bool bpnnet_construct_for_predict(bpnnet_t* net, const bpnn_params_t* params, co
     net->out_ds           = NULL;
 
     net->learn_rate       = 0.0;
-    net->loss_fn          = LOSS_FN_NONE;
+    net->loss_fn          = BPNN_LOSS_FN_NONE;
 
     return true;
 }
@@ -424,7 +424,7 @@ void bpnnet_destroy(bpnnet_t* net)
         net->hide_ds     = net->out_ds     = NULL;
 
         net->learn_rate  = 0.0;
-        net->loss_fn     = LOSS_FN_NONE;
+        net->loss_fn     = BPNN_LOSS_FN_NONE;
     }
 }
 
@@ -443,11 +443,11 @@ bool bpnnet_valid(const bpnnet_t* net)
         else
         {
             const bool ok =
-                net->params->out_fn == ACT_FN_SOFTMAX ?
-                net->loss_fn == LOSS_FN_CCE :
+                net->params->out_fn == BPNN_ACT_FN_SOFTMAX ?
+                net->loss_fn == BPNN_LOSS_FN_CCE :
                 true;
             return (
-                ok && net->learn_rate != 0.0 && net->loss_fn != LOSS_FN_NONE &&
+                ok && net->learn_rate != 0.0 && net->loss_fn != BPNN_LOSS_FN_NONE &&
                 net->ins && net->labels &&
                 net->unact_hides && net->unact_outs &&
                 net->hides       && net->outs &&
@@ -483,12 +483,12 @@ void bpnnet_comp_hides(bpnnet_t* net)
     double (*act_fn)(double) = NULL;
     switch (net->params->hide_fn)
     {
-        case ACT_FN_SIGMOID:    act_fn = &sigmoid;    break;
-        case ACT_FN_TANH:       act_fn = &tanh;       break;
-        case ACT_FN_RELU:       act_fn = &relu;       break;
-        case ACT_FN_LEAKY_RELU: act_fn = &leaky_relu; break;
-        case ACT_FN_LINEAR:     act_fn = &linear;     break;
-        case ACT_FN_SOFTMAX: // Fallthrough, only for output layer.
+        case BPNN_ACT_FN_SIGMOID:    act_fn = &bpnn_sigmoid;    break;
+        case BPNN_ACT_FN_TANH:       act_fn = &bpnn_tanh;       break;
+        case BPNN_ACT_FN_RELU:       act_fn = &bpnn_relu;       break;
+        case BPNN_ACT_FN_LEAKY_RELU: act_fn = &bpnn_leaky_relu; break;
+        case BPNN_ACT_FN_LINEAR:     act_fn = &bpnn_linear;     break;
+        case BPNN_ACT_FN_SOFTMAX: // Fallthrough, only for output layer.
         default: exit(BPNN_ERROR_INVALID_PARAM);
     }
 
@@ -518,7 +518,7 @@ void bpnnet_comp_outs(bpnnet_t* net)
 {
     assert(bpnnet_valid(net));
 
-    if (net->params->out_fn == ACT_FN_SOFTMAX)
+    if (net->params->out_fn == BPNN_ACT_FN_SOFTMAX)
     {
         const uint32_t n = net->params->out_num;
         double max_unact_out = net->unact_outs[0];
@@ -537,12 +537,12 @@ void bpnnet_comp_outs(bpnnet_t* net)
     double (*act_fn)(double) = NULL;
     switch (net->params->out_fn)
     {
-        case ACT_FN_SIGMOID:    act_fn = &sigmoid;    break;
-        case ACT_FN_TANH:       act_fn = &tanh;       break;
-        case ACT_FN_RELU:       act_fn = &relu;       break;
-        case ACT_FN_LEAKY_RELU: act_fn = &leaky_relu; break;
-        case ACT_FN_LINEAR:     act_fn = &linear;     break;
-        case ACT_FN_SOFTMAX: // Fallthrough, already caught above.
+        case BPNN_ACT_FN_SIGMOID:    act_fn = &bpnn_sigmoid;    break;
+        case BPNN_ACT_FN_TANH:       act_fn = &bpnn_tanh;       break;
+        case BPNN_ACT_FN_RELU:       act_fn = &bpnn_relu;       break;
+        case BPNN_ACT_FN_LEAKY_RELU: act_fn = &bpnn_leaky_relu; break;
+        case BPNN_ACT_FN_LINEAR:     act_fn = &bpnn_linear;     break;
+        case BPNN_ACT_FN_SOFTMAX: // Fallthrough, already caught above.
         default: exit(BPNN_ERROR_INVALID_PARAM);
     }
 
@@ -562,8 +562,8 @@ void bpnnet_comp_out_ds(bpnnet_t* net)
 {
     assert(bpnnet_valid(net) && !net->only_for_predict);
 
-    const loss_fn_t       loss_fn = net->loss_fn;
-    const activation_fn_t act_fn  = net->params->out_fn;
+    const bpnn_loss_fn_t       loss_fn = net->loss_fn;
+    const bpnn_activation_fn_t act_fn  = net->params->out_fn;
 
     #define FOREACH_OUTDS for (uint32_t i = 0; i < net->params->out_num; ++i) net->out_ds[i]
     #define OUT_NUM       (net->params->out_num)
@@ -573,57 +573,57 @@ void bpnnet_comp_out_ds(bpnnet_t* net)
 
     switch (loss_fn)
     {
-        case LOSS_FN_MSE:
+        case BPNN_LOSS_FN_MSE:
         {
             switch (act_fn)
             {
-                case ACT_FN_LINEAR:
+                case BPNN_ACT_FN_LINEAR:
                     FOREACH_OUTDS = 2.0 * (OUT - LABEL) / OUT_NUM;
                     break;
-                case ACT_FN_RELU:
+                case BPNN_ACT_FN_RELU:
                     FOREACH_OUTDS =
                         UNACT_OUT > 0.0 ?
                         (2.0 * (OUT - LABEL) / OUT_NUM) :
                         0.0;
                     break;
-                case ACT_FN_LEAKY_RELU:
+                case BPNN_ACT_FN_LEAKY_RELU:
                     FOREACH_OUTDS =
                         UNACT_OUT > 0.0 ?
                         (2.0 * (OUT - LABEL) / OUT_NUM) :
                         BPNN_LEAKY_RELU_ALPHA;
                     break;
-                case ACT_FN_TANH:
+                case BPNN_ACT_FN_TANH:
                     FOREACH_OUTDS = (2.0 * (OUT - LABEL) / OUT_NUM) * (1.0 - SQUARE(OUT));
                     break;
-                case ACT_FN_SIGMOID:
+                case BPNN_ACT_FN_SIGMOID:
                     FOREACH_OUTDS = (2.0 * (OUT - LABEL) / OUT_NUM) * OUT * (1.0 - OUT);
                     break;
-                case ACT_FN_SOFTMAX: // Fallthrough, only use with CCE.
+                case BPNN_ACT_FN_SOFTMAX: // Fallthrough, only use with CCE.
                 default:
                     exit(BPNN_ERROR_INVALID_PARAM);
             }
             break;
         }
-        case LOSS_FN_CCE:
+        case BPNN_LOSS_FN_CCE:
         {
             switch (act_fn)
             {
-                case ACT_FN_SOFTMAX:
+                case BPNN_ACT_FN_SOFTMAX:
                     FOREACH_OUTDS = OUT - LABEL;
                     break;
-                case ACT_FN_SIGMOID:
+                case BPNN_ACT_FN_SIGMOID:
                     FOREACH_OUTDS = -(LABEL * (1.0 - OUT));
                     break;
-                case ACT_FN_TANH:
+                case BPNN_ACT_FN_TANH:
                     FOREACH_OUTDS = -(LABEL * (1.0 - SQUARE(OUT)) / OUT);
                     break;
-                case ACT_FN_RELU:
+                case BPNN_ACT_FN_RELU:
                     FOREACH_OUTDS = UNACT_OUT > 0.0 ? -(LABEL / OUT) : 0.0;
                     break;
-                case ACT_FN_LEAKY_RELU:
+                case BPNN_ACT_FN_LEAKY_RELU:
                     FOREACH_OUTDS = UNACT_OUT > 0.0 ? -(LABEL / OUT) : BPNN_LEAKY_RELU_ALPHA;
                     break;
-                case ACT_FN_LINEAR:
+                case BPNN_ACT_FN_LINEAR:
                     FOREACH_OUTDS = -(LABEL / OUT);
                     break;
                 default:
@@ -631,32 +631,32 @@ void bpnnet_comp_out_ds(bpnnet_t* net)
             }
             break;
         }
-        case LOSS_FN_BCE:
+        case BPNN_LOSS_FN_BCE:
         {
             switch (act_fn)
             {
-                case ACT_FN_SIGMOID:
+                case BPNN_ACT_FN_SIGMOID:
                     FOREACH_OUTDS = (OUT - LABEL) / OUT_NUM;
                     break;
-                case ACT_FN_TANH:
+                case BPNN_ACT_FN_TANH:
                     FOREACH_OUTDS = (OUT - LABEL) * (1.0 + OUT) / (OUT * OUT_NUM);
                     break;
-                case ACT_FN_LINEAR:
+                case BPNN_ACT_FN_LINEAR:
                     FOREACH_OUTDS = (OUT - LABEL) / (OUT * OUT_NUM * (1.0 - OUT));
                     break;
-                case ACT_FN_RELU:
+                case BPNN_ACT_FN_RELU:
                     FOREACH_OUTDS =
                         UNACT_OUT > 0.0 ?
                         (OUT - LABEL) / (OUT * OUT_NUM * (1.0 - OUT)) :
                         0.0;
                     break;
-                case ACT_FN_LEAKY_RELU:
+                case BPNN_ACT_FN_LEAKY_RELU:
                     FOREACH_OUTDS =
                         UNACT_OUT > 0.0 ?
                         (OUT - LABEL) / (OUT * OUT_NUM * (1.0 - OUT)) :
                         BPNN_LEAKY_RELU_ALPHA;
                     break;
-                case ACT_FN_SOFTMAX: // Fallthrough, only use with CCE.
+                case BPNN_ACT_FN_SOFTMAX: // Fallthrough, only use with CCE.
                 default:
                     exit(BPNN_ERROR_INVALID_PARAM);
             }
@@ -676,7 +676,7 @@ void bpnnet_comp_hide_ds(bpnnet_t* net)
 {
     assert(bpnnet_valid(net) && !net->only_for_predict);
 
-    const activation_fn_t act_fn  = net->params->hide_fn;
+    const bpnn_activation_fn_t act_fn = net->params->hide_fn;
 
     const uint32_t n = net->params->hide_num;
     const uint32_t m = net->params->out_num;
@@ -696,22 +696,22 @@ void bpnnet_comp_hide_ds(bpnnet_t* net)
 
         switch (act_fn)
         {
-            case ACT_FN_SIGMOID:
+            case BPNN_ACT_FN_SIGMOID:
                 HIDE_DS *= (HIDE * (1.0 - HIDE));
                 break;
-            case ACT_FN_TANH:
+            case BPNN_ACT_FN_TANH:
                 HIDE_DS *= (1.0 - SQUARE(HIDE));
                 break;
-            case ACT_FN_RELU:
+            case BPNN_ACT_FN_RELU:
                 HIDE_DS *= (UNACT_HIDE > 0.0 ? 1.0 : 0.0);
                 break;
-            case ACT_FN_LEAKY_RELU:
+            case BPNN_ACT_FN_LEAKY_RELU:
                 HIDE_DS *= (UNACT_HIDE > 0.0 ? 1.0 : BPNN_LEAKY_RELU_ALPHA);
                 break;
-            case ACT_FN_LINEAR:
+            case BPNN_ACT_FN_LINEAR:
                 // HIDE_DS *= 1.0;
                 break;
-            case ACT_FN_SOFTMAX: // Fallthrough, only for output layer.
+            case BPNN_ACT_FN_SOFTMAX: // Fallthrough, only for output layer.
             default:
                 exit(BPNN_ERROR_INVALID_PARAM);
         }
@@ -770,11 +770,11 @@ void bpnnet_back_propagation(bpnnet_t* net)
 bool bpnn_train(
     bpnn_params_t* params,
     const double* ins_samples, const double* labels_samples, uint32_t sample_num,
-    double learn_rate, loss_fn_t loss_fn, uint32_t epoch_num, double esp,
+    double learn_rate, bpnn_loss_fn_t loss_fn, uint32_t epoch_num, double esp,
     bpnn_train_sample_callback_t sample_callback, void* sc_userdata,
     bpnn_train_epoch_callback_t  epoch_callback,  void* ec_userdata)
 {
-    if (learn_rate == 0.0 || loss_fn == LOSS_FN_NONE ||
+    if (learn_rate == 0.0 || loss_fn == BPNN_LOSS_FN_NONE ||
         !params || !bpnn_params_valid(params) ||
         !ins_samples || !labels_samples || sample_num == 0)
         return false;
@@ -799,9 +799,9 @@ bool bpnn_train(
             // 累计损失值。
             switch (net.loss_fn)
             {
-                case LOSS_FN_MSE: curr_loss += mse_loss(&net); break;
-                case LOSS_FN_CCE: curr_loss += cce_loss(&net); break;
-                case LOSS_FN_BCE: curr_loss += bce_loss(&net); break;
+                case BPNN_LOSS_FN_MSE: curr_loss += bpnn_mse_loss(&net); break;
+                case BPNN_LOSS_FN_CCE: curr_loss += bpnn_cce_loss(&net); break;
+                case BPNN_LOSS_FN_BCE: curr_loss += bpnn_bce_loss(&net); break;
                 default: exit(BPNN_ERROR_INVALID_PARAM);
             }
 
@@ -846,7 +846,7 @@ bool bpnn_predict(const bpnn_params_t* params, const double* ins, double* outs)
     return true;
 }
 
-double mse_loss(const bpnnet_t* net)
+double bpnn_mse_loss(const bpnnet_t* net)
 {
     assert(bpnnet_valid(net));
 
@@ -857,7 +857,7 @@ double mse_loss(const bpnnet_t* net)
     return sum / (double) net->params->out_num;
 }
 
-double cce_loss(const bpnnet_t* net)
+double bpnn_cce_loss(const bpnnet_t* net)
 {
     assert(bpnnet_valid(net));
 
@@ -872,7 +872,7 @@ double cce_loss(const bpnnet_t* net)
     return -sum;
 }
 
-double bce_loss(const bpnnet_t* net)
+double bpnn_bce_loss(const bpnnet_t* net)
 {
     assert(bpnnet_valid(net));
 
