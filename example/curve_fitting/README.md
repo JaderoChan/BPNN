@@ -2,6 +2,8 @@
 
 [**中文简体** | [English](README_EN.md)]
 
+> PAIGC
+
 基于 BPNN 库实现的曲线拟合示例，提供可交互的 Qt GUI 界面，支持实时训练可视化。
 
 ## 网络结构
