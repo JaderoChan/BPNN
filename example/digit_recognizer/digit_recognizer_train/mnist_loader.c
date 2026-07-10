@@ -6,7 +6,7 @@
 #include <config.h>
 
 bool load_ins_samples_from_image_set(
-    double* ins_samples, FILE* file,
+    double *ins_samples, FILE *file,
     size_t skip_bytes, size_t bytes_per_img, size_t sample_num)
 {
     if (!ins_samples || !file || ferror(file) )
@@ -21,7 +21,7 @@ bool load_ins_samples_from_image_set(
 
     // 预分配内存
     const size_t ins_samples_bytes = sample_num * bytes_per_img * sizeof(double);
-    double* data = (double*) malloc(ins_samples_bytes);
+    double *data = (double*) malloc(ins_samples_bytes);
     if (!data) return false;
 
     // 读取数据
@@ -48,13 +48,13 @@ bool load_ins_samples_from_image_set(
 }
 
 bool load_ins_samples_from_file(
-    double* ins_samples, const char* filepath,
+    double *ins_samples, const char *filepath,
     size_t skip_bytes, size_t bytes_per_img, size_t sample_num)
 {
     if (!ins_samples || !filepath)
         return false;
 
-    FILE* file = fopen(filepath, "rb");
+    FILE *file = fopen(filepath, "rb");
     if (!file)
         return false;
 
@@ -65,7 +65,7 @@ bool load_ins_samples_from_file(
 }
 
 bool load_labels_samples_from_label_set(
-    double* labels_samples, FILE* file,
+    double *labels_samples, FILE *file,
     size_t skip_bytes, size_t sample_num)
 {
     if (!labels_samples || !file || ferror(file) )
@@ -81,7 +81,7 @@ bool load_labels_samples_from_label_set(
     // 预分配内存
     const size_t labels_num = OUTPUT_LAYER_SIZE; // 0-9 digits
     const size_t labels_samples_bytes = sample_num * labels_num * sizeof(double);
-    double* data = (double*) malloc(labels_samples_bytes);
+    double *data = (double*) malloc(labels_samples_bytes);
     if (!data) return false;
     memset(data, 0, labels_samples_bytes);
 
@@ -106,13 +106,13 @@ bool load_labels_samples_from_label_set(
 }
 
 bool load_labels_samples_from_file(
-    double* labels_samples, const char* filepath,
+    double *labels_samples, const char *filepath,
     size_t skip_bytes, size_t sample_num)
 {
     if (!labels_samples || !filepath)
         return false;
 
-    FILE* file = fopen(filepath, "rb");
+    FILE *file = fopen(filepath, "rb");
     if (!file)
         return false;
 

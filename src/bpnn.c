@@ -11,7 +11,7 @@
 #define SQUARE(x) ((x) * (x))
 
 bool bpnn_params_construct_v1(
-    bpnn_params_t* params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
+    bpnn_params_t *params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
     uint32_t in_num, uint32_t hide_num, uint32_t out_num)
 {
     if (!params || hide_fn == BPNN_ACT_FN_NONE || hide_fn == BPNN_ACT_FN_SOFTMAX ||
@@ -28,10 +28,10 @@ bool bpnn_params_construct_v1(
     const size_t bs1_bytes = (size_t) hide_num * sizeof(double);
     const size_t bs2_bytes = (size_t) out_num  * sizeof(double);
 
-    double* new_ws1 = (double*) malloc(ws1_bytes);
-    double* new_ws2 = (double*) malloc(ws2_bytes);
-    double* new_bs1 = (double*) malloc(bs1_bytes);
-    double* new_bs2 = (double*) malloc(bs2_bytes);
+    double *new_ws1 = (double*) malloc(ws1_bytes);
+    double *new_ws2 = (double*) malloc(ws2_bytes);
+    double *new_bs1 = (double*) malloc(bs1_bytes);
+    double *new_bs2 = (double*) malloc(bs2_bytes);
 
     if (!new_ws1 || !new_ws2 || !new_bs1 || !new_bs2)
     {
@@ -63,10 +63,10 @@ bool bpnn_params_construct_v1(
 }
 
 bool bpnn_params_construct_v2(
-    bpnn_params_t* params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
+    bpnn_params_t *params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
     uint32_t in_num, uint32_t hide_num, uint32_t out_num,
-    const double* in_hide_weights, const double* hide_out_weights,
-    const double* hide_biases, const double* out_biases)
+    const double *in_hide_weights, const double *hide_out_weights,
+    const double *hide_biases, const double *out_biases)
 {
     if (!params || hide_fn == BPNN_ACT_FN_NONE || hide_fn == BPNN_ACT_FN_SOFTMAX ||
         out_fn == BPNN_ACT_FN_NONE || in_num == 0 || hide_num == 0 || out_num == 0 ||
@@ -83,10 +83,10 @@ bool bpnn_params_construct_v2(
     const size_t bs1_bytes = (size_t) hide_num * sizeof(double);
     const size_t bs2_bytes = (size_t) out_num  * sizeof(double);
 
-    double* new_ws1 = (double*) malloc(ws1_bytes);
-    double* new_ws2 = (double*) malloc(ws2_bytes);
-    double* new_bs1 = (double*) malloc(bs1_bytes);
-    double* new_bs2 = (double*) malloc(bs2_bytes);
+    double *new_ws1 = (double*) malloc(ws1_bytes);
+    double *new_ws2 = (double*) malloc(ws2_bytes);
+    double *new_bs1 = (double*) malloc(bs1_bytes);
+    double *new_bs2 = (double*) malloc(bs2_bytes);
 
     if (!new_ws1 || !new_ws2 || !new_bs1 || !new_bs2)
     {
@@ -117,7 +117,7 @@ bool bpnn_params_construct_v2(
     return true;
 }
 
-void bpnn_params_destroy(bpnn_params_t* params)
+void bpnn_params_destroy(bpnn_params_t *params)
 {
     if (params)
     {
@@ -135,7 +135,7 @@ void bpnn_params_destroy(bpnn_params_t* params)
     }
 }
 
-bool bpnn_params_valid(const bpnn_params_t* params)
+bool bpnn_params_valid(const bpnn_params_t *params)
 {
     return (
         params && params->hide_fn != BPNN_ACT_FN_NONE &&
@@ -146,7 +146,7 @@ bool bpnn_params_valid(const bpnn_params_t* params)
     );
 }
 
-bool bpnn_params_randomize(bpnn_params_t* params)
+bool bpnn_params_randomize(bpnn_params_t *params)
 {
     if (!bpnn_params_valid(params))
         return false;
@@ -183,7 +183,7 @@ bool bpnn_params_randomize(bpnn_params_t* params)
     return true;
 }
 
-bool bpnn_params_load(bpnn_params_t* params, FILE* file)
+bool bpnn_params_load(bpnn_params_t *params, FILE *file)
 {
     if (!params || !file || ferror(file))
         return false;
@@ -254,12 +254,12 @@ do { if (fread(ptr, size, 1, file) != 1) return false; } while(0)
     return true;
 }
 
-bool bpnn_params_load_from_file(bpnn_params_t* params, const char* filepath)
+bool bpnn_params_load_from_file(bpnn_params_t *params, const char *filepath)
 {
     if (!params || !filepath)
         return false;
 
-    FILE* file = fopen(filepath, "rb");
+    FILE *file = fopen(filepath, "rb");
     if (!file)
         return false;
 
@@ -268,7 +268,7 @@ bool bpnn_params_load_from_file(bpnn_params_t* params, const char* filepath)
     return ok;
 }
 
-bool bpnn_params_save(const bpnn_params_t* params, FILE* file)
+bool bpnn_params_save(const bpnn_params_t *params, FILE *file)
 {
     if (!params || !bpnn_params_valid(params) || !file || ferror(file))
         return false;
@@ -299,12 +299,12 @@ do { if (fwrite(ptr, size, 1, file) != 1) return false; } while(0)
     return true;
 }
 
-bool bpnn_params_save_to_file(const bpnn_params_t* params, const char* filepath)
+bool bpnn_params_save_to_file(const bpnn_params_t *params, const char *filepath)
 {
     if (!params || !bpnn_params_valid(params) || !filepath)
         return false;
 
-    FILE* file = fopen(filepath, "wb");
+    FILE *file = fopen(filepath, "wb");
     if (!file)
         return false;
 
@@ -314,7 +314,7 @@ bool bpnn_params_save_to_file(const bpnn_params_t* params, const char* filepath)
 }
 
 bool bpnnet_construct_for_train(
-    bpnnet_t* net, bpnn_params_t* params, const double* ins, const double* labels,
+    bpnnet_t *net, bpnn_params_t *params, const double *ins, const double *labels,
     double learn_rate, bpnn_loss_fn_t loss_fn)
 {
     if (!net || !params || !bpnn_params_valid(params) ||
@@ -325,12 +325,12 @@ bool bpnnet_construct_for_train(
     const size_t hide_bytes = (size_t) params->hide_num * sizeof(double);
     const size_t out_bytes  = (size_t) params->out_num  * sizeof(double);
 
-    double* unact_hides = (double*) malloc(hide_bytes);
-    double* unact_outs  = (double*) malloc(out_bytes);
-    double* hides       = (double*) malloc(hide_bytes);
-    double* outs        = (double*) malloc(out_bytes);
-    double* hide_ds     = (double*) malloc(hide_bytes);
-    double* out_ds      = (double*) malloc(out_bytes);
+    double *unact_hides = (double*) malloc(hide_bytes);
+    double *unact_outs  = (double*) malloc(out_bytes);
+    double *hides       = (double*) malloc(hide_bytes);
+    double *outs        = (double*) malloc(out_bytes);
+    double *hide_ds     = (double*) malloc(hide_bytes);
+    double *out_ds      = (double*) malloc(out_bytes);
 
     if (!unact_hides || !unact_outs || !hides || !outs || !hide_ds || !out_ds)
     {
@@ -362,7 +362,7 @@ bool bpnnet_construct_for_train(
     return true;
 }
 
-bool bpnnet_construct_for_predict(bpnnet_t* net, const bpnn_params_t* params, const double* ins)
+bool bpnnet_construct_for_predict(bpnnet_t *net, const bpnn_params_t *params, const double *ins)
 {
     if (!net || !params || !bpnn_params_valid(params))
         return false;
@@ -370,10 +370,10 @@ bool bpnnet_construct_for_predict(bpnnet_t* net, const bpnn_params_t* params, co
     const size_t hide_bytes = (size_t) params->hide_num * sizeof(double);
     const size_t out_bytes  = (size_t) params->out_num  * sizeof(double);
 
-    double* unact_hides = (double*) malloc(hide_bytes);
-    double* unact_outs  = (double*) malloc(out_bytes);
-    double* hides       = (double*) malloc(hide_bytes);
-    double* outs        = (double*) malloc(out_bytes);
+    double *unact_hides = (double*) malloc(hide_bytes);
+    double *unact_outs  = (double*) malloc(out_bytes);
+    double *hides       = (double*) malloc(hide_bytes);
+    double *outs        = (double*) malloc(out_bytes);
 
     if (!unact_hides || !unact_outs || !hides || !outs)
     {
@@ -403,7 +403,7 @@ bool bpnnet_construct_for_predict(bpnnet_t* net, const bpnn_params_t* params, co
     return true;
 }
 
-void bpnnet_destroy(bpnnet_t* net)
+void bpnnet_destroy(bpnnet_t *net)
 {
     if (net)
     {
@@ -428,7 +428,7 @@ void bpnnet_destroy(bpnnet_t* net)
     }
 }
 
-bool bpnnet_valid(const bpnnet_t* net)
+bool bpnnet_valid(const bpnnet_t *net)
 {
     if (net && net->params && bpnn_params_valid(net->params))
     {
@@ -458,7 +458,7 @@ bool bpnnet_valid(const bpnnet_t* net)
     return false;
 }
 
-void bpnnet_comp_unact_hides(bpnnet_t* net)
+void bpnnet_comp_unact_hides(bpnnet_t *net)
 {
     assert(bpnnet_valid(net));
 
@@ -476,7 +476,7 @@ void bpnnet_comp_unact_hides(bpnnet_t* net)
     }
 }
 
-void bpnnet_comp_hides(bpnnet_t* net)
+void bpnnet_comp_hides(bpnnet_t *net)
 {
     assert(bpnnet_valid(net));
 
@@ -496,7 +496,7 @@ void bpnnet_comp_hides(bpnnet_t* net)
         net->hides[i] = act_fn(net->unact_hides[i]);
 }
 
-void bpnnet_comp_unact_outs(bpnnet_t* net)
+void bpnnet_comp_unact_outs(bpnnet_t *net)
 {
     assert(bpnnet_valid(net));
 
@@ -514,7 +514,7 @@ void bpnnet_comp_unact_outs(bpnnet_t* net)
     }
 }
 
-void bpnnet_comp_outs(bpnnet_t* net)
+void bpnnet_comp_outs(bpnnet_t *net)
 {
     assert(bpnnet_valid(net));
 
@@ -550,7 +550,7 @@ void bpnnet_comp_outs(bpnnet_t* net)
         net->outs[i] = act_fn(net->unact_outs[i]);
 }
 
-void bpnnet_forward_propagation(bpnnet_t* net)
+void bpnnet_forward_propagation(bpnnet_t *net)
 {
     bpnnet_comp_unact_hides(net);
     bpnnet_comp_hides(net);
@@ -558,7 +558,7 @@ void bpnnet_forward_propagation(bpnnet_t* net)
     bpnnet_comp_outs(net);
 }
 
-void bpnnet_comp_out_ds(bpnnet_t* net)
+void bpnnet_comp_out_ds(bpnnet_t *net)
 {
     assert(bpnnet_valid(net) && !net->only_for_predict);
 
@@ -672,7 +672,7 @@ void bpnnet_comp_out_ds(bpnnet_t* net)
     #undef FOREACH_OUTDS
 }
 
-void bpnnet_comp_hide_ds(bpnnet_t* net)
+void bpnnet_comp_hide_ds(bpnnet_t *net)
 {
     assert(bpnnet_valid(net) && !net->only_for_predict);
 
@@ -722,11 +722,11 @@ void bpnnet_comp_hide_ds(bpnnet_t* net)
     }
 }
 
-void bpnnet_update_params(bpnnet_t* net)
+void bpnnet_update_params(bpnnet_t *net)
 {
     assert(bpnnet_valid(net) && !net->only_for_predict);
 
-    bpnn_params_t* params = (bpnn_params_t*) net->params;
+    bpnn_params_t *params = (bpnn_params_t*) net->params;
     const uint32_t n = params->in_num;
     const uint32_t m = params->hide_num;
     const uint32_t r = params->out_num;
@@ -760,7 +760,7 @@ void bpnnet_update_params(bpnnet_t* net)
         params->out_biases[k] -= net->learn_rate * net->out_ds[k];
 }
 
-void bpnnet_back_propagation(bpnnet_t* net)
+void bpnnet_back_propagation(bpnnet_t *net)
 {
     bpnnet_comp_out_ds(net);
     bpnnet_comp_hide_ds(net);
@@ -768,11 +768,11 @@ void bpnnet_back_propagation(bpnnet_t* net)
 }
 
 bool bpnn_train(
-    bpnn_params_t* params,
-    const double* ins_samples, const double* labels_samples, uint32_t sample_num,
+    bpnn_params_t *params,
+    const double *ins_samples, const double *labels_samples, uint32_t sample_num,
     double learn_rate, bpnn_loss_fn_t loss_fn, uint32_t epoch_num, double esp,
-    bpnn_train_sample_callback_t sample_callback, void* sc_userdata,
-    bpnn_train_epoch_callback_t  epoch_callback,  void* ec_userdata)
+    bpnn_train_sample_callback_t sample_callback, void *sc_userdata,
+    bpnn_train_epoch_callback_t  epoch_callback,  void *ec_userdata)
 {
     if (learn_rate == 0.0 || loss_fn == BPNN_LOSS_FN_NONE ||
         !params || !bpnn_params_valid(params) ||
@@ -830,7 +830,7 @@ bool bpnn_train(
     return true;
 }
 
-bool bpnn_predict(const bpnn_params_t* params, const double* ins, double* outs)
+bool bpnn_predict(const bpnn_params_t *params, const double *ins, double *outs)
 {
     if (!params || !bpnn_params_valid(params) || !ins || !outs)
         return false;
@@ -846,7 +846,7 @@ bool bpnn_predict(const bpnn_params_t* params, const double* ins, double* outs)
     return true;
 }
 
-double bpnn_mse_loss(const bpnnet_t* net)
+double bpnn_mse_loss(const bpnnet_t *net)
 {
     assert(bpnnet_valid(net));
 
@@ -857,7 +857,7 @@ double bpnn_mse_loss(const bpnnet_t* net)
     return sum / (double) net->params->out_num;
 }
 
-double bpnn_cce_loss(const bpnnet_t* net)
+double bpnn_cce_loss(const bpnnet_t *net)
 {
     assert(bpnnet_valid(net));
 
@@ -872,7 +872,7 @@ double bpnn_cce_loss(const bpnnet_t* net)
     return -sum;
 }
 
-double bpnn_bce_loss(const bpnnet_t* net)
+double bpnn_bce_loss(const bpnnet_t *net)
 {
     assert(bpnnet_valid(net));
 
