@@ -367,7 +367,7 @@ static inline double bpnn_linear(double x)
  */
 static inline double bpnn_linear_deriv(double x)
 {
-    (void) x;
+    (void)x;
     return 1.0;
 }
 

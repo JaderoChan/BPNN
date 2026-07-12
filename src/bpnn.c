@@ -23,15 +23,15 @@ bool bpnn_params_construct_v1(
     // bs1 : hide_biases
     // bs2 : out_biases
 
-    const size_t ws1_bytes = (size_t) in_num   * (size_t) hide_num * sizeof(double);
-    const size_t ws2_bytes = (size_t) hide_num * (size_t) out_num  * sizeof(double);
-    const size_t bs1_bytes = (size_t) hide_num * sizeof(double);
-    const size_t bs2_bytes = (size_t) out_num  * sizeof(double);
+    const size_t ws1_bytes = (size_t)in_num   * (size_t)hide_num * sizeof(double);
+    const size_t ws2_bytes = (size_t)hide_num * (size_t)out_num  * sizeof(double);
+    const size_t bs1_bytes = (size_t)hide_num * sizeof(double);
+    const size_t bs2_bytes = (size_t)out_num  * sizeof(double);
 
-    double *new_ws1 = (double*) malloc(ws1_bytes);
-    double *new_ws2 = (double*) malloc(ws2_bytes);
-    double *new_bs1 = (double*) malloc(bs1_bytes);
-    double *new_bs2 = (double*) malloc(bs2_bytes);
+    double *new_ws1 = (double *)malloc(ws1_bytes);
+    double *new_ws2 = (double *)malloc(ws2_bytes);
+    double *new_bs1 = (double *)malloc(bs1_bytes);
+    double *new_bs2 = (double *)malloc(bs2_bytes);
 
     if (!new_ws1 || !new_ws2 || !new_bs1 || !new_bs2)
     {
@@ -78,15 +78,15 @@ bool bpnn_params_construct_v2(
     // bs1 : hide_biases
     // bs2 : out_biases
 
-    const size_t ws1_bytes = (size_t) in_num   * (size_t) hide_num * sizeof(double);
-    const size_t ws2_bytes = (size_t) hide_num * (size_t) out_num  * sizeof(double);
-    const size_t bs1_bytes = (size_t) hide_num * sizeof(double);
-    const size_t bs2_bytes = (size_t) out_num  * sizeof(double);
+    const size_t ws1_bytes = (size_t)in_num   * (size_t)hide_num * sizeof(double);
+    const size_t ws2_bytes = (size_t)hide_num * (size_t)out_num  * sizeof(double);
+    const size_t bs1_bytes = (size_t)hide_num * sizeof(double);
+    const size_t bs2_bytes = (size_t)out_num  * sizeof(double);
 
-    double *new_ws1 = (double*) malloc(ws1_bytes);
-    double *new_ws2 = (double*) malloc(ws2_bytes);
-    double *new_bs1 = (double*) malloc(bs1_bytes);
-    double *new_bs2 = (double*) malloc(bs2_bytes);
+    double *new_ws1 = (double *)malloc(ws1_bytes);
+    double *new_ws2 = (double *)malloc(ws2_bytes);
+    double *new_bs1 = (double *)malloc(bs1_bytes);
+    double *new_bs2 = (double *)malloc(bs2_bytes);
 
     if (!new_ws1 || !new_ws2 || !new_bs1 || !new_bs2)
     {
@@ -121,10 +121,10 @@ void bpnn_params_destroy(bpnn_params_t *params)
 {
     if (params)
     {
-        if (params->in_hide_weights)    free(params->in_hide_weights);
-        if (params->hide_out_weights)   free(params->hide_out_weights);
-        if (params->hide_biases)        free(params->hide_biases);
-        if (params->out_biases)         free(params->out_biases);
+        if (params->in_hide_weights)  free(params->in_hide_weights);
+        if (params->hide_out_weights) free(params->hide_out_weights);
+        if (params->hide_biases)      free(params->hide_biases);
+        if (params->out_biases)       free(params->out_biases);
 
         params->hide_fn = params->out_fn = BPNN_ACT_FN_NONE;
         params->in_num = params->hide_num = params->out_num = 0;
@@ -154,7 +154,7 @@ bool bpnn_params_randomize(bpnn_params_t *params)
     static bool seeded = false;
     if (!seeded)
     {
-        srand((unsigned int) time(NULL));
+        srand((unsigned int)time(NULL));
         seeded = true;
     }
 
@@ -165,18 +165,18 @@ bool bpnn_params_randomize(bpnn_params_t *params)
     // 对于任意权重值，假设其输入向量大小为 ins，输出向量大小为 outs，随机化区间为 [-a, a]，
     // 根据 Xavier 可得 $a = \sqrt{\frac{6}{ins, outs}}$。
 
-    const double a1 = sqrt(6.0 / ((double) params->in_num   + (double) params->hide_num));
-    const double a2 = sqrt(6.0 / ((double) params->hide_num + (double) params->out_num));
+    const double a1 = sqrt(6.0 / ((double)params->in_num   + (double)params->hide_num));
+    const double a2 = sqrt(6.0 / ((double)params->hide_num + (double)params->out_num));
 
     for (uint32_t i = 0; i < in_hide_weights_num; ++i)
     {
-        const double p = (double) rand() / (double) RAND_MAX;   // p \in [0.0, 1.0]
-        params->in_hide_weights[i] = (2.0 * p - 1.0) * a1;      // map to [-a, a]
+        const double p = (double)rand() / (double)RAND_MAX; // p \in [0.0, 1.0]
+        params->in_hide_weights[i] = (2.0 * p - 1.0) * a1;  // map to [-a, a]
     }
 
     for (uint32_t i = 0; i < hide_out_weights_num; ++i)
     {
-        const double p = (double) rand() / (double) RAND_MAX;
+        const double p = (double)rand() / (double)RAND_MAX;
         params->hide_out_weights[i] = (2.0 * p - 1.0) * a2;
     }
 
@@ -214,7 +214,7 @@ do { if (fread(ptr, size, 1, file) != 1) return false; } while(0)
         return false;
 
     // Load input layer to hide layer weights.
-    size_t size = (size_t) in_num * (size_t) hide_num;
+    size_t size = (size_t)in_num * (size_t)hide_num;
     size_t read_n = fread(tmp.in_hide_weights, sizeof(double), size, file);
     if (read_n != size)
     {
@@ -223,7 +223,7 @@ do { if (fread(ptr, size, 1, file) != 1) return false; } while(0)
     }
 
     // Load hide layer to output layer weights.
-    size = (size_t) hide_num * (size_t) out_num;
+    size = (size_t)hide_num * (size_t)out_num;
     read_n = fread(tmp.hide_out_weights, sizeof(double), size, file);
     if (read_n != size)
     {
@@ -232,7 +232,7 @@ do { if (fread(ptr, size, 1, file) != 1) return false; } while(0)
     }
 
     // Load hide layer biases.
-    size = (size_t) hide_num;
+    size = (size_t)hide_num;
     read_n = fread(tmp.hide_biases, sizeof(double), size, file);
     if (read_n != size)
     {
@@ -241,7 +241,7 @@ do { if (fread(ptr, size, 1, file) != 1) return false; } while(0)
     }
 
     // Load output layer biases.
-    size = (size_t) out_num;
+    size = (size_t)out_num;
     read_n = fread(tmp.out_biases, sizeof(double), size, file);
     if (read_n != size)
     {
@@ -282,8 +282,8 @@ do { if (fwrite(ptr, size, 1, file) != 1) return false; } while(0)
     WRITE_ITEM(&params->hide_num, sizeof(uint32_t),             file);
     WRITE_ITEM(&params->out_num,  sizeof(uint32_t),             file);
 
-    const size_t ws1_num = (size_t) params->in_num   * (size_t) params->hide_num;
-    const size_t ws2_num = (size_t) params->hide_num * (size_t) params->out_num;
+    const size_t ws1_num = (size_t)params->in_num   * (size_t)params->hide_num;
+    const size_t ws2_num = (size_t)params->hide_num * (size_t)params->out_num;
 
     if (fwrite(params->in_hide_weights, sizeof(double), ws1_num, file) != ws1_num)
         return false;
@@ -322,24 +322,24 @@ bool bpnnet_construct_for_train(
         (params->out_fn == BPNN_ACT_FN_SOFTMAX && loss_fn != BPNN_LOSS_FN_CCE))
         return false;
 
-    const size_t hide_bytes = (size_t) params->hide_num * sizeof(double);
-    const size_t out_bytes  = (size_t) params->out_num  * sizeof(double);
+    const size_t hide_bytes = (size_t)params->hide_num * sizeof(double);
+    const size_t out_bytes  = (size_t)params->out_num  * sizeof(double);
 
-    double *unact_hides = (double*) malloc(hide_bytes);
-    double *unact_outs  = (double*) malloc(out_bytes);
-    double *hides       = (double*) malloc(hide_bytes);
-    double *outs        = (double*) malloc(out_bytes);
-    double *hide_ds     = (double*) malloc(hide_bytes);
-    double *out_ds      = (double*) malloc(out_bytes);
+    double *unact_hides = (double *)malloc(hide_bytes);
+    double *unact_outs  = (double *)malloc(out_bytes);
+    double *hides       = (double *)malloc(hide_bytes);
+    double *outs        = (double *)malloc(out_bytes);
+    double *hide_ds     = (double *)malloc(hide_bytes);
+    double *out_ds      = (double *)malloc(out_bytes);
 
     if (!unact_hides || !unact_outs || !hides || !outs || !hide_ds || !out_ds)
     {
-        if (unact_hides)    free(unact_hides);
-        if (unact_outs)     free(unact_outs);
-        if (hides)          free(hides);
-        if (outs)           free(outs);
-        if (hide_ds)        free(hide_ds);
-        if (out_ds)         free(out_ds);
+        if (unact_hides) free(unact_hides);
+        if (unact_outs)  free(unact_outs);
+        if (hides)       free(hides);
+        if (outs)        free(outs);
+        if (hide_ds)     free(hide_ds);
+        if (out_ds)      free(out_ds);
         return false;
     }
 
@@ -367,20 +367,20 @@ bool bpnnet_construct_for_predict(bpnnet_t *net, const bpnn_params_t *params, co
     if (!net || !params || !bpnn_params_valid(params))
         return false;
 
-    const size_t hide_bytes = (size_t) params->hide_num * sizeof(double);
-    const size_t out_bytes  = (size_t) params->out_num  * sizeof(double);
+    const size_t hide_bytes = (size_t)params->hide_num * sizeof(double);
+    const size_t out_bytes  = (size_t)params->out_num  * sizeof(double);
 
-    double *unact_hides = (double*) malloc(hide_bytes);
-    double *unact_outs  = (double*) malloc(out_bytes);
-    double *hides       = (double*) malloc(hide_bytes);
-    double *outs        = (double*) malloc(out_bytes);
+    double *unact_hides = (double *)malloc(hide_bytes);
+    double *unact_outs  = (double *)malloc(out_bytes);
+    double *hides       = (double *)malloc(hide_bytes);
+    double *outs        = (double *)malloc(out_bytes);
 
     if (!unact_hides || !unact_outs || !hides || !outs)
     {
-        if (unact_hides)    free(unact_hides);
-        if (unact_outs)     free(unact_outs);
-        if (hides)          free(hides);
-        if (outs)           free(outs);
+        if (unact_hides) free(unact_hides);
+        if (unact_outs)  free(unact_outs);
+        if (hides)       free(hides);
+        if (outs)        free(outs);
         return false;
     }
 
@@ -407,12 +407,12 @@ void bpnnet_destroy(bpnnet_t *net)
 {
     if (net)
     {
-        if (net->unact_hides)   free(net->unact_hides);
-        if (net->unact_outs)    free(net->unact_outs);
-        if (net->hides)         free(net->hides);
-        if (net->outs)          free(net->outs);
-        if (net->hide_ds)       free(net->hide_ds);
-        if (net->out_ds)        free(net->out_ds);
+        if (net->unact_hides) free(net->unact_hides);
+        if (net->unact_outs)  free(net->unact_outs);
+        if (net->hides)       free(net->hides);
+        if (net->outs)        free(net->outs);
+        if (net->hide_ds)     free(net->hide_ds);
+        if (net->out_ds)      free(net->out_ds);
 
         net->only_for_predict = false;
 
@@ -726,7 +726,7 @@ void bpnnet_update_params(bpnnet_t *net)
 {
     assert(bpnnet_valid(net) && !net->only_for_predict);
 
-    bpnn_params_t *params = (bpnn_params_t*) net->params;
+    bpnn_params_t *params = (bpnn_params_t*)net->params;
     const uint32_t n = params->in_num;
     const uint32_t m = params->hide_num;
     const uint32_t r = params->out_num;
@@ -840,7 +840,7 @@ bool bpnn_predict(const bpnn_params_t *params, const double *ins, double *outs)
         return false;
 
     bpnnet_forward_propagation(&net);
-    memcpy(outs, net.outs, (size_t) params->out_num * sizeof(double));
+    memcpy(outs, net.outs, (size_t)params->out_num * sizeof(double));
 
     bpnnet_destroy(&net);
     return true;
@@ -854,7 +854,7 @@ double bpnn_mse_loss(const bpnnet_t *net)
     for (uint32_t i = 0; i < net->params->out_num; ++i)
         sum += SQUARE(net->labels[i] - net->outs[i]);
 
-    return sum / (double) net->params->out_num;
+    return sum / (double)net->params->out_num;
 }
 
 double bpnn_cce_loss(const bpnnet_t *net)
@@ -886,5 +886,5 @@ double bpnn_bce_loss(const bpnnet_t *net)
         sum += label * log(out) + (1.0 - label) * log(one_dec_out);
     }
 
-    return -1.0 / (double) net->params->out_num * sum;
+    return -1.0 / (double)net->params->out_num * sum;
 }

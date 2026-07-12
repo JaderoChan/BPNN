@@ -21,7 +21,7 @@ bool load_ins_samples_from_image_set(
 
     // 预分配内存
     const size_t ins_samples_bytes = sample_num * bytes_per_img * sizeof(double);
-    double *data = (double*) malloc(ins_samples_bytes);
+    double *data = (double *)malloc(ins_samples_bytes);
     if (!data) return false;
 
     // 读取数据
@@ -37,7 +37,7 @@ bool load_ins_samples_from_image_set(
             }
 
             const size_t idx = n * bytes_per_img + i;
-            data[idx]        = (double) c / 255.0;
+            data[idx]        = (double)c / 255.0;
         }
     }
 
@@ -81,7 +81,7 @@ bool load_labels_samples_from_label_set(
     // 预分配内存
     const size_t labels_num = OUTPUT_LAYER_SIZE; // 0-9 digits
     const size_t labels_samples_bytes = sample_num * labels_num * sizeof(double);
-    double *data = (double*) malloc(labels_samples_bytes);
+    double *data = (double *)malloc(labels_samples_bytes);
     if (!data) return false;
     memset(data, 0, labels_samples_bytes);
 
