@@ -11,12 +11,12 @@
 static void train_epoch_callback(
     uint32_t epoch_idx, uint32_t epoch_num,
     double curr_loss, double delta_loss,
-    const bpnnet_t* net, bool* stop, void* userdata)
+    const bpnnet_t *net, bool *stop, void *userdata)
 {
-    (void) net;
-    (void) stop;
+    (void)net;
+    (void)stop;
 
-    elapsed_timer_t* et = (elapsed_timer_t*) userdata;
+    elapsed_timer_t *et = (elapsed_timer_t *)userdata;
 
     // 打印训练轮数与损失值相关信息。
     if (isnan(delta_loss))
@@ -29,7 +29,7 @@ static void train_epoch_callback(
     printf(" [%llu ms]\n", ms);
 }
 
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
     elapsed_timer_t et = ELAPSED_TIMER_INIT;
     elapsed_timer_create(&et);
@@ -59,9 +59,9 @@ int main(int argc, char* argv[])
 
         // 预分配内存
         const size_t ins_samples_bytes    = TRAIN_SAMPLE_NUM * INPUT_LAYER_SIZE  * sizeof(double);
-        double*      ins_samples          = (double*) malloc(ins_samples_bytes);
+        double      *ins_samples          = (double *)malloc(ins_samples_bytes);
         const size_t labels_samples_bytes = TRAIN_SAMPLE_NUM * OUTPUT_LAYER_SIZE * sizeof(double);
-        double*      labels_samples       = (double*) malloc(labels_samples_bytes);
+        double      *labels_samples       = (double *)malloc(labels_samples_bytes);
 
         if (!ins_samples || !labels_samples)
         {
@@ -129,9 +129,9 @@ int main(int argc, char* argv[])
 
         // 预分配内存
         const size_t ins_samples_bytes    = TEST_SAMPLE_NUM * INPUT_LAYER_SIZE  * sizeof(double);
-        double*      ins_samples          = (double*) malloc(ins_samples_bytes);
+        double      *ins_samples          = (double *)malloc(ins_samples_bytes);
         const size_t labels_samples_bytes = TEST_SAMPLE_NUM * OUTPUT_LAYER_SIZE * sizeof(double);
-        double*      labels_samples       = (double*) malloc(labels_samples_bytes);
+        double      *labels_samples       = (double *)malloc(labels_samples_bytes);
 
         if (!ins_samples || !labels_samples)
         {
@@ -172,8 +172,8 @@ int main(int argc, char* argv[])
         double outs[OUTPUT_LAYER_SIZE] = {0.0}; // 输出向量
         for (size_t i = 0; i < TEST_SAMPLE_NUM; ++i)
         {
-            const double* ins    = &ins_samples[i * params.in_num];
-            const double* labels = &labels_samples[i * params.out_num];
+            const double *ins    = &ins_samples[i * params.in_num];
+            const double *labels = &labels_samples[i * params.out_num];
             const bool ok = bpnn_predict(&params, ins, outs);
             if (!ok)
             {
@@ -207,7 +207,7 @@ int main(int argc, char* argv[])
         printf("[Test elapsed: %lf sec]\n", sec);
 
         // 输出模型准确率
-        printf("Precision: %lf.\n", (double) correct / (double) TEST_SAMPLE_NUM);
+        printf("Precision: %lf.\n", (double)correct / (double)TEST_SAMPLE_NUM);
     }
 
     // =======

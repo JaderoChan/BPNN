@@ -80,10 +80,10 @@ typedef struct bpnn_params_t
     uint32_t             hide_num;         /**< 隐藏层节点数量 */
     uint32_t             out_num;          /**< 输出层节点数量 */
 
-    double*              in_hide_weights;  /**< 输入层-隐藏层权重矩阵 */
-    double*              hide_out_weights; /**< 隐藏层-输出层权重矩阵 */
-    double*              hide_biases;      /**< 隐藏层偏置值向量 */
-    double*              out_biases;       /**< 输出层偏置值向量 */
+    double              *in_hide_weights;  /**< 输入层-隐藏层权重矩阵 */
+    double              *hide_out_weights; /**< 隐藏层-输出层权重矩阵 */
+    double              *hide_biases;      /**< 隐藏层偏置值向量 */
+    double              *out_biases;       /**< 输出层偏置值向量 */
 } bpnn_params_t;
 
 #define BPNN_PARAMS_INIT { \
@@ -95,32 +95,32 @@ typedef struct bpnn_params_t
 
 /** @brief 根据给定参数构造 \ref bpnn_params_t，权重矩阵与偏置值向量初始化为 0 */
 bool bpnn_params_construct_v1(
-    bpnn_params_t* params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
+    bpnn_params_t *params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
     uint32_t in_num, uint32_t hide_num, uint32_t out_num);
 
 /** @brief 根据给定参数构造 \ref bpnn_params_t */
 bool bpnn_params_construct_v2(
-    bpnn_params_t* params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
+    bpnn_params_t *params, bpnn_activation_fn_t hide_fn, bpnn_activation_fn_t out_fn,
     uint32_t in_num, uint32_t hide_num, uint32_t out_num,
-    const double* in_hide_weights, const double* hide_out_weights,
-    const double* hide_biases, const double* out_biases);
+    const double *in_hide_weights, const double *hide_out_weights,
+    const double *hide_biases, const double *out_biases);
 
 /** @brief 释放指定 \ref bpnn_params_t 对象的所有成员 */
-void bpnn_params_destroy(bpnn_params_t* params);
+void bpnn_params_destroy(bpnn_params_t *params);
 
 /** @brief 指定的 \ref bpnn_params_t 对象是否包含有效数据 */
-bool bpnn_params_valid(const bpnn_params_t* params);
+bool bpnn_params_valid(const bpnn_params_t *params);
 
 /** @brief 随机化指定 \ref bpnn_params_t 对象的权重参数至 Xavier 区间 */
-bool bpnn_params_randomize(bpnn_params_t* params);
+bool bpnn_params_randomize(bpnn_params_t *params);
 
-bool bpnn_params_load(bpnn_params_t* params, FILE* file);
+bool bpnn_params_load(bpnn_params_t *params, FILE *file);
 
-bool bpnn_params_load_from_file(bpnn_params_t* params, const char* filepath);
+bool bpnn_params_load_from_file(bpnn_params_t *params, const char *filepath);
 
-bool bpnn_params_save(const bpnn_params_t* params, FILE* file);
+bool bpnn_params_save(const bpnn_params_t *params, FILE *file);
 
-bool bpnn_params_save_to_file(const bpnn_params_t* params, const char* filepath);
+bool bpnn_params_save_to_file(const bpnn_params_t *params, const char *filepath);
 
 /** @brief BP 神经网络，保存网络各节点数据，用于记录前向传播与反向传播的中间状态 */
 typedef struct bpnnet_t
@@ -131,16 +131,16 @@ typedef struct bpnnet_t
      */
     bool only_for_predict;
 
-    const bpnn_params_t* params;      /**< 神经网络参数，无所有权 */
-    const double*        ins;         /**< 输入向量，无所有权 */
-    const double*        labels;      /**< 真实标签向量，无所有权 */
+    const bpnn_params_t *params;      /**< 神经网络参数，无所有权 */
+    const double        *ins;         /**< 输入向量，无所有权 */
+    const double        *labels;      /**< 真实标签向量，无所有权 */
 
-    double*              unact_hides; /**< 激活前的隐藏层向量 */
-    double*              unact_outs;  /**< 激活前的输出层向量 */
-    double*              hides;       /**< 激活后的隐藏层向量 */
-    double*              outs;        /**< 激活后的输出层向量 */
-    double*              hide_ds;     /**< 损失函数对激活前隐藏层的偏导向量 */
-    double*              out_ds;      /**< 损失函数对激活前输出层的偏导向量 */
+    double              *unact_hides; /**< 激活前的隐藏层向量 */
+    double              *unact_outs;  /**< 激活前的输出层向量 */
+    double              *hides;       /**< 激活后的隐藏层向量 */
+    double              *outs;        /**< 激活后的输出层向量 */
+    double              *hide_ds;     /**< 损失函数对激活前隐藏层的偏导向量 */
+    double              *out_ds;      /**< 损失函数对激活前输出层的偏导向量 */
 
     double               learn_rate;  /**< 学习率 */
     bpnn_loss_fn_t       loss_fn;     /**< 损失函数 */
@@ -155,55 +155,55 @@ typedef struct bpnnet_t
 }
 
 bool bpnnet_construct_for_train(
-    bpnnet_t* net, bpnn_params_t* params,
-    const double*  ins,    /**< Can be NULL, but must be setted before train. */
-    const double*  labels, /**< Can be NULL, but must be setted before train. */
+    bpnnet_t *net, bpnn_params_t *params,
+    const double  *ins,    /**< Can be NULL, but must be setted before train. */
+    const double  *labels, /**< Can be NULL, but must be setted before train. */
     double learn_rate, bpnn_loss_fn_t loss_fn);
 
 bool bpnnet_construct_for_predict(
-    bpnnet_t* net, const bpnn_params_t* params,
-    const double* ins      /**< Can be NULL, but must be setted before use. */);
+    bpnnet_t *net, const bpnn_params_t *params,
+    const double *ins      /**< Can be NULL, but must be setted before use. */);
 
 /** @brief 释放指定 \ref bpnnet_t 对象具备所有权的成员 */
-void bpnnet_destroy(bpnnet_t* net);
+void bpnnet_destroy(bpnnet_t *net);
 
 /** @brief 指定的 \ref bpnnet_t 对象是否包含有效数据 */
-bool bpnnet_valid(const bpnnet_t* net);
+bool bpnnet_valid(const bpnnet_t *net);
 
 // =========
 // > 前向传播
 // =========
 
 /** @brief 计算隐藏层节点激活前的值 */
-void bpnnet_comp_unact_hides(bpnnet_t* net);
+void bpnnet_comp_unact_hides(bpnnet_t *net);
 
 /** @brief 计算隐藏层节点激活后的值 */
-void bpnnet_comp_hides(bpnnet_t* net);
+void bpnnet_comp_hides(bpnnet_t *net);
 
 /** @brief 计算输出层节点激活前的值 */
-void bpnnet_comp_unact_outs(bpnnet_t* net);
+void bpnnet_comp_unact_outs(bpnnet_t *net);
 
 /** @brief 计算输出层节点激活后的值 */
-void bpnnet_comp_outs(bpnnet_t* net);
+void bpnnet_comp_outs(bpnnet_t *net);
 
 /** @brief 上面四个函数的组合 */
-void bpnnet_forward_propagation(bpnnet_t* net);
+void bpnnet_forward_propagation(bpnnet_t *net);
 
 // =========
 // > 反向传播
 // =========
 
 /** @brief 计算损失函数对输出层节点激活前的值的偏导 */
-void bpnnet_comp_out_ds(bpnnet_t* net);
+void bpnnet_comp_out_ds(bpnnet_t *net);
 
 /** @brief 计算损失函数对隐藏层节点激活前的值的偏导 */
-void bpnnet_comp_hide_ds(bpnnet_t* net);
+void bpnnet_comp_hide_ds(bpnnet_t *net);
 
 /** @brief 更新 BP 神经网络参数 */
-void bpnnet_update_params(bpnnet_t* net);
+void bpnnet_update_params(bpnnet_t *net);
 
 /** @brief 上面三个函数的组合 */
-void bpnnet_back_propagation(bpnnet_t* net);
+void bpnnet_back_propagation(bpnnet_t *net);
 
 // ===========
 // > 训练与使用
@@ -219,7 +219,7 @@ void bpnnet_back_propagation(bpnnet_t* net);
  */
 typedef void (*bpnn_train_sample_callback_t)(
     uint32_t sample_idx, uint32_t sample_num,
-    const bpnnet_t* net, bool* stop, void* userdata);
+    const bpnnet_t *net, bool *stop, void *userdata);
 
 /**
  * @brief 训练回调函数类型：每轮（epoch）训练结束后调用
@@ -234,8 +234,8 @@ typedef void (*bpnn_train_sample_callback_t)(
 typedef void (*bpnn_train_epoch_callback_t)(
     uint32_t epoch_idx, uint32_t epoch_num,
     double curr_loss, double delta_loss,
-    const bpnnet_t* net, bool* stop,
-    void* userdata);
+    const bpnnet_t *net, bool *stop,
+    void *userdata);
 
 /**
  * @param params            [in, out] 神经网络参数
@@ -252,13 +252,13 @@ typedef void (*bpnn_train_epoch_callback_t)(
  * @param ec_userdata       [in] 传递给 epoch_callback 回调的自定义指针，可为 NULL
  */
 bool bpnn_train(
-    bpnn_params_t* params,
-    const double* ins_samples, const double* labels_samples, uint32_t sample_num,
+    bpnn_params_t *params,
+    const double *ins_samples, const double *labels_samples, uint32_t sample_num,
     double learn_rate, bpnn_loss_fn_t loss_fn, uint32_t epoch_num, double esp,
-    bpnn_train_sample_callback_t sample_callback, void* sc_userdata,
-    bpnn_train_epoch_callback_t  epoch_callback,  void* ec_userdata);
+    bpnn_train_sample_callback_t sample_callback, void *sc_userdata,
+    bpnn_train_epoch_callback_t  epoch_callback,  void *ec_userdata);
 
-bool bpnn_predict(const bpnn_params_t* params, const double* ins, double* outs);
+bool bpnn_predict(const bpnn_params_t *params, const double *ins, double *outs);
 
 // =========
 // > 工具函数
@@ -367,7 +367,7 @@ static inline double bpnn_linear(double x)
  */
 static inline double bpnn_linear_deriv(double x)
 {
-    (void) x;
+    (void)x;
     return 1.0;
 }
 
@@ -376,20 +376,20 @@ static inline double bpnn_linear_deriv(double x)
  *
  * $$L=\frac{1}{r}\sum_{k=1}^{r}(y_k-\hat{y}_k)^2$$
  */
-double bpnn_mse_loss(const bpnnet_t* net);
+double bpnn_mse_loss(const bpnnet_t *net);
 
 /** @brief 多分类交叉熵损失函数
  *
  * $$L=-\sum_{k=1}^{r}y_k\cdot\log(\hat{y}_k)$$
  */
-double bpnn_cce_loss(const bpnnet_t* net);
+double bpnn_cce_loss(const bpnnet_t *net);
 
 /**
  * @brief 二元交叉熵损失函数
  *
  * $$L=-\frac{1}{r}\sum_{k=1}^r[y_k\log(\hat{y}_k)+(1-y_k)\log(1-\hat{y}_k)]$$
  */
-double bpnn_bce_loss(const bpnnet_t* net);
+double bpnn_bce_loss(const bpnnet_t *net);
 
 #ifdef __cplusplus
 }
