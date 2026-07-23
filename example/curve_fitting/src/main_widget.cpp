@@ -653,16 +653,16 @@ void MainWidget::setupTrainGroupUi(QWidget* parent)
     tcfl->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
     epochsSpin_ = new QSpinBox(trainConfigGroup);
-    epochsSpin_->setRange(1, 10000000);
-    epochsSpin_->setValue(100000);
-    epochsSpin_->setSingleStep(1000);
+    epochsSpin_->setRange(1, 1'000'000'000);
+    epochsSpin_->setValue(1'000'000);
+    epochsSpin_->setSingleStep(10'000);
     tcfl->addRow("Epochs:", epochsSpin_);
 
     lrSpin_ = new QDoubleSpinBox(trainConfigGroup);
     lrSpin_->setRange(1e-6, 100.0);
-    lrSpin_->setValue(0.01);
+    lrSpin_->setValue(0.001);
     lrSpin_->setDecimals(6);
-    lrSpin_->setSingleStep(0.001);
+    lrSpin_->setSingleStep(0.0001);
     tcfl->addRow("Learn Rate:", lrSpin_);
 
     espSpin_ = new QDoubleSpinBox(trainConfigGroup);
