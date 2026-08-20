@@ -84,7 +84,7 @@ $$
 \frac{\partial \hat{y}_{k'}}{\partial z_k}=\hat{y}_{k'}(\mathbb{I}_{k'k}-\hat{y}_k)
 $$
 
-where $\mathbb{I}_{k'k}$ is the indicator function. When $k'=k$, it equals $1$:
+where $\mathbb{I}_{k'k}$ is the indicator function (The standard writing should be $\mathbb{1}$ (`\mathbb{1}`), but on most Markdown renderers, the display does not meet expectations. Here, $\mathbb{I}$ (`\mathbb{I}`) is used instead). When $k'=k$, it equals $1$:
 
 $$
 \frac{\partial \hat{y}_{k'}}{\partial z_k}=\hat{y}_k(1-\hat{y}_k)
